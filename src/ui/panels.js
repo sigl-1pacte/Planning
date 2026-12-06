@@ -1,4 +1,4 @@
-import { esc, initials, personColor, fr1, shortDay, longDay, ddmmyyyy } from './render/format.js';
+import { esc, initials, personColor, fr1, shortDay, longDay, ddmmyyyy, PRIORITIES, linearIssueUrl } from './render/format.js';
 import { defaultWeeklyHours } from '../shared/load.js';
 import { todayISO } from '../shared/calendar.js';
 import { parseDescriptionText } from '../server/linear/parsing.js';
@@ -56,6 +56,17 @@ export function createPanels({ drawer, title, body, closeButton, onMutate, onPre
   foot.className = 'drw-foot';
   foot.hidden = true;
   drawer.appendChild(foot);
+
+  // « Ouvrir dans Linear » : dans l'en-tête du panneau, à côté du titre,
+  // visible seulement sur le panneau d'une tâche existante.
+  const linearLink = document.createElement('a');
+  linearLink.className = 'btn ghost lin';
+  linearLink.target = '_blank';
+  linearLink.rel = 'noopener';
+  linearLink.title = 'Ouvrir la tâche dans Linear (nouvel onglet)';
+  linearLink.innerHTML = 'Ouvrir dans Linear <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 7.5 8.5M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3"/></svg>';
+  linearLink.hidden = true;
+  title.after(linearLink);
 
   // Champs qui portent la saisie : pas la recherche ni les filtres du
   // sélecteur de tâches, pas le texte jj/mm/aaaa (doublé par le champ date
@@ -247,6 +258,8 @@ export function createPanels({ drawer, title, body, closeButton, onMutate, onPre
     draft = null;
     foot.hidden = true;
     foot.classList.remove('dirty', 'saved');
+    linearLink.hidden = true;
+    linearLink.removeAttribute('href');
     if (current.kind === 'issue') drawIssue(current.id, current.seed);
     else if (current.kind === 'person') drawPerson(current.id);
     else if (current.kind === 'proj') drawProj(current.id, current.seed);
@@ -325,6 +338,11 @@ export function createPanels({ drawer, title, body, closeButton, onMutate, onPre
     const shareOf = (uid) => rows.find((r) => r.linearUserId === uid)?.share ?? equal;
 
     title.textContent = issue.identifier;
+    const url = linearIssueUrl(issue, domain.users);
+    if (url) {
+      linearLink.href = url;
+      linearLink.hidden = false;
+    }
     const otherIssues = domain.issues.filter((x) => x.id !== issue.id);
 
     // La dernière part se calcule automatiquement (100 moins les autres) : le
@@ -386,6 +404,10 @@ export function createPanels({ drawer, title, body, closeButton, onMutate, onPre
         <select id="f-assignee" data-field="assignee">
           <option value="">Aucun</option>
           ${domain.users.map((u) => `<option value="${esc(u.id)}"${u.id === issue.assigneeId ? ' selected' : ''}>${esc(u.name)}</option>`).join('')}
+        </select></div>
+      <div class="fg"><label for="f-priority">Priorité</label>
+        <select id="f-priority" data-field="priority">
+          ${PRIORITIES.map((p) => `<option value="${p.value}"${p.value === (issue.priority ?? 0) ? ' selected' : ''}>${p.label}</option>`).join('')}
         </select></div>
       <div class="fg"><label for="f-estimate">Estimation (points)</label>
         <select id="f-estimate" data-field="estimate">
@@ -486,6 +508,7 @@ export function createPanels({ drawer, title, body, closeButton, onMutate, onPre
         field('description', value('description').trim(), parseDescriptionText(issue.rawDescription));
         field('stateId', value('state'), issue.stateId);
         field('assigneeId', value('assignee') || null, issue.assigneeId);
+        field('priority', Number(value('priority')), issue.priority ?? 0);
         field('estimate', value('estimate') ? Number(value('estimate')) : null, issue.estimate);
         field('realPoints', real, issue.realPoints ?? null);
         field('projectId', value('project') || null, issue.projectId);
@@ -611,6 +634,10 @@ export function createPanels({ drawer, title, body, closeButton, onMutate, onPre
           <option value="">Aucun</option>
           ${domain.users.map((u) => `<option value="${esc(u.id)}">${esc(u.name)}</option>`).join('')}
         </select></div>
+      <div class="fg"><label for="f-priority">Priorité</label>
+        <select id="f-priority" data-field="priority">
+          ${PRIORITIES.map((p) => `<option value="${p.value}"${p.value === 0 ? ' selected' : ''}>${p.label}</option>`).join('')}
+        </select></div>
       <div class="fg"><label for="f-estimate">Estimation (points)</label>
         <select id="f-estimate" data-field="estimate">
           <option value="">Aucune</option>
@@ -647,6 +674,7 @@ export function createPanels({ drawer, title, body, closeButton, onMutate, onPre
       if (field('project').value) input.projectId = field('project').value;
       if (field('state').value) input.stateId = field('state').value;
       if (field('assignee').value) input.assigneeId = field('assignee').value;
+      if (Number(field('priority').value)) input.priority = Number(field('priority').value);
       if (field('estimate').value) input.estimate = Number(field('estimate').value);
       if (start) Object.assign(input, { start, end });
       const blockedBy = checked('deps');

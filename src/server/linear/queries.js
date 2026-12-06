@@ -42,7 +42,7 @@ const WORKFLOW_STATES = `query WorkflowStates($after: String) {
 const ISSUES = `query Issues($after: String, $filter: IssueFilter) {
   issues(first: ${PAGE_SIZE}, after: $after, filter: $filter, orderBy: updatedAt) {
     nodes {
-      id identifier title description estimate dueDate updatedAt archivedAt
+      id identifier url title description estimate priority dueDate updatedAt archivedAt
       state { id type }
       assignee { id }
       team { id }

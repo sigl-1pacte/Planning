@@ -1,4 +1,4 @@
-import { esc } from './format.js';
+import { esc, priorityIcon, priorityLabel } from './format.js';
 import { enhanceDateFields } from '../dateField.js';
 
 export function renderUnplannedTab(section, { issues, teams, onPlan }) {
@@ -10,11 +10,12 @@ export function renderUnplannedTab(section, { issues, teams, onPlan }) {
   section.innerHTML = `<h2>Tâches non planifiées (${issues.length})</h2>
     <p class="note">Fixez une date de début et une échéance pour faire apparaître la tâche sur la frise. L'écriture part vers Linear immédiatement, avec 15 secondes pour annuler.</p>
     <div class="tbl"><table>
-      <thead><tr><th>Issue</th><th>Titre</th><th>Team</th><th class="r">Points</th><th>Motif</th><th>Début</th><th>Échéance</th><th></th></tr></thead>
+      <thead><tr><th>Issue</th><th>Titre</th><th>Team</th><th>Priorité</th><th class="r">Points</th><th>Motif</th><th>Début</th><th>Échéance</th><th></th></tr></thead>
       <tbody>${issues.map((i) => `<tr data-t="${esc(i.id)}">
         <td>${esc(i.identifier)}</td>
         <td>${esc(i.title)}</td>
         <td>${esc(teamKey(i.teamId))}</td>
+        <td><span class="prio p${i.priority ?? 0}" title="${priorityLabel(i.priority)}">${priorityIcon(i.priority)}</span></td>
         <td class="r">${i.estimate ?? '?'}</td>
         <td class="why">${esc(i.unplannedReason)}</td>
         <td><div class="dfield"><input type="date" data-start data-issue="${esc(i.id)}" value="${esc(i.startDate ?? '')}"></div></td>

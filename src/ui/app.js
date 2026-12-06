@@ -119,6 +119,9 @@ export function renderApp(root, { state, route, prefs, selectedIssueId, today, v
             <button class="btn ghost" type="button" data-action="md-copy">Copier dans le presse-papiers</button>
           </div>
         </details>
+        <button class="btn" type="button" data-action="png" title="Télécharger la vue en image PNG, frise déroulée">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><circle cx="5.8" cy="6.2" r="1.2"/><path d="m2.5 12 3.8-3.6 2.6 2.4 2-1.8 2.6 2.4"/></svg>
+          PNG</button>
         <button class="btn pri" type="button" data-action="print">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6V2h7v4M4.5 12.5h7V9h-7z"/><rect x="2" y="6" width="12" height="5.5" rx="1"/></svg>
           Imprimer / PDF</button>

@@ -85,6 +85,17 @@ const change = (input, value) => {
 afterEach(() => { document.body.innerHTML = ''; });
 
 describe('panneau de tâche', () => {
+  it('propose d\'ouvrir la tâche dans Linear, et seulement sur une tâche', () => {
+    const t = setup();
+    t.panels.openIssue('i-11');
+    const link = t.drawer.querySelector('a.lin');
+    expect(link.hidden).toBe(false);
+    expect(link.href).toBe('https://linear.app/1pacte/issue/IOT-11/conception');
+    expect(link.target).toBe('_blank');
+    t.panels.openSettings();
+    expect(link.hidden).toBe(true);
+  });
+
   it('affiche les données Linear avec des champs éditables et les parts égales', () => {
     const t = setup();
     t.panels.openIssue('i-11');
@@ -96,6 +107,7 @@ describe('panneau de tâche', () => {
     expect(t.body.querySelector('[data-field="state"]').selectedOptions[0].textContent).toBe('In Progress');
     expect(t.body.querySelector('[data-field="assignee"]').value).toBe('u-sacha');
     expect(t.body.querySelector('[data-field="estimate"]').value).toBe('8');
+    expect(t.body.querySelector('[data-field="priority"]').selectedOptions[0].textContent).toBe('Haute');
     expect(t.body.querySelector('[data-field="start"]').value).toBe('2026-09-16');
     expect(t.body.querySelector('[data-field="end"]').value).toBe('2026-09-25');
     // Champ visible jj/mm/aaaa, indépendant de la locale du navigateur.
@@ -213,6 +225,7 @@ describe('champs éditables', () => {
     t.panels.openIssue('i-11');
     change(t.body.querySelector('[data-field="assignee"]'), 'u-louis');
     change(t.body.querySelector('[data-field="estimate"]'), '5');
+    change(t.body.querySelector('[data-field="priority"]'), '1');
     change(t.body.querySelector('[data-field="state"]'), 'st-iot-completed');
     change(t.body.querySelector('[data-field="end"]'), '2026-09-30');
     await save(t);
@@ -221,7 +234,7 @@ describe('champs éditables', () => {
     expect(calls).toHaveLength(2);
     expect(restores).toHaveLength(2);
     expect(label).toBe('IOT-11 modifiée');
-    expect(t.api.updateIssue).toHaveBeenCalledWith('i-11', { assigneeId: 'u-louis', estimate: 5, stateId: 'st-iot-completed' });
+    expect(t.api.updateIssue).toHaveBeenCalledWith('i-11', { assigneeId: 'u-louis', estimate: 5, priority: 1, stateId: 'st-iot-completed' });
     expect(t.api.reschedule).toHaveBeenCalledWith('i-11', { start: '2026-09-16', end: '2026-09-30' });
   });
 
@@ -324,7 +337,7 @@ describe('création', () => {
   it('propose tous les champs d\'une tâche à la création, comme le panneau d\'édition', () => {
     const t = setup();
     t.panels.openIssue(null, { teamId: 't-iot', projectId: 'p-poc1' });
-    for (const name of ['title', 'project', 'state', 'assignee', 'estimate', 'start', 'end', 'deps', 'contributors']) {
+    for (const name of ['title', 'project', 'state', 'assignee', 'priority', 'estimate', 'start', 'end', 'deps', 'contributors']) {
       expect(t.body.querySelector(`[data-field="${name}"]`), name).not.toBeNull();
     }
     expect(t.body.querySelector('[data-field="project"]').value).toBe('p-poc1');
@@ -342,6 +355,7 @@ describe('création', () => {
     f('state').value = [...f('state').options].find((o) => o.value).value;
     f('assignee').value = 'u-louis';
     f('estimate').value = '5';
+    f('priority').value = '2';
     f('deps').querySelector('input').checked = true;
     const blocker = f('deps').querySelector('input').value;
     f('contributors').querySelector('input[value="u-sacha"]').checked = true;
@@ -349,7 +363,7 @@ describe('création', () => {
     await flush();
     const arg = t.api.createIssue.mock.calls[0][0];
     expect(arg).toMatchObject({
-      teamId: 't-iot', title: 'Complète', projectId: 'p-poc1', assigneeId: 'u-louis', estimate: 5,
+      teamId: 't-iot', title: 'Complète', projectId: 'p-poc1', assigneeId: 'u-louis', estimate: 5, priority: 2,
       blockedBy: [blocker], contributorIds: ['u-sacha'],
     });
     expect(arg.stateId).toMatch(/^st-iot/);

@@ -22,6 +22,7 @@ import { previewOf, previews } from './optimistic.js';
 import { weekBreakdown } from '../shared/load.js';
 import { applyTheme, createEasterEgg } from './theme.js';
 import { weekCardHtml } from './render/weekCard.js';
+import { downloadSheetPng } from './exportPng.js';
 import { planPrintColumns, printTimelineWidth, buildPrintPages, clearPrintPages } from './print.js';
 import { buildMarkdown, markdownFileName } from './exportMarkdown.js';
 
@@ -335,6 +336,22 @@ async function exportMarkdown(mode) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// Image PNG de la feuille, en rendu papier et frise déroulée (exportPng.js).
+async function exportPng(button) {
+  const { snapshot } = controller.state;
+  const sheet = root.querySelector('.sheet');
+  if (!snapshot || !sheet || button.disabled) return;
+  button.disabled = true;
+  try {
+    const name = markdownFileName(snapshot.domain, parseRoute(location.hash), todayISO()).replace(/\.md$/, '.png');
+    await downloadSheetPng(sheet, name);
+  } catch (error) {
+    flash(`Image impossible à générer<span>· ${esc(error?.message ?? "erreur du navigateur")}</span>`);
+  } finally {
+    button.disabled = false;
+  }
+}
+
 // Filtres et vues (filterBar.js). Le filtre vit dans les préférences du
 // navigateur ; les vues enregistrées, sur le serveur, au nom de la personne
 // connectée : chaque appel rend sa liste à jour.
@@ -511,6 +528,8 @@ root.addEventListener('click', (event) => {
     draw();
   } else if (el('[data-action="md-download"]') || el('[data-action="md-copy"]')) {
     exportMarkdown(el('[data-action="md-copy"]') ? 'copy' : 'download');
+  } else if (el('[data-action="png"]')) {
+    exportPng(el('[data-action="png"]'));
   } else if (el('[data-action="print"]')) {
     preparePrint();
     window.print();

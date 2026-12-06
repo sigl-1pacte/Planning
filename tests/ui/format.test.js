@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { esc, initials, shortDay, longDay, ddmmyyyy, fr1, issueStatus, personColor } from '../../src/ui/render/format.js';
+import { esc, initials, shortDay, longDay, ddmmyyyy, fr1, issueStatus, personColor, linearIssueUrl } from '../../src/ui/render/format.js';
 
 describe('format', () => {
   it('échappe le HTML', () => {
@@ -32,5 +32,19 @@ describe('format', () => {
     const users = [{ id: 'u1' }, { id: 'u2' }];
     expect(personColor('u2', users)).toBe(personColor('u2', users));
     expect(personColor('u1', users)).not.toBe(personColor('u2', users));
+  });
+});
+
+describe('linearIssueUrl', () => {
+  const users = [{ id: 'u1', url: null }, { id: 'u2', url: 'https://linear.app/1pacte/profiles/louis' }];
+  it('reprend l\'adresse donnée par Linear', () => {
+    expect(linearIssueUrl({ identifier: 'IOT-1', url: 'https://linear.app/x/issue/IOT-1/a' }, users)).toBe('https://linear.app/x/issue/IOT-1/a');
+  });
+  it('la reconstruit depuis l\'espace de travail pour une tâche pas encore relue', () => {
+    expect(linearIssueUrl({ identifier: 'IOT-2' }, users)).toBe('https://linear.app/1pacte/issue/IOT-2');
+  });
+  it('renonce sans espace de travail connu', () => {
+    expect(linearIssueUrl({ identifier: 'IOT-2' }, [])).toBeNull();
+    expect(linearIssueUrl(null, users)).toBeNull();
   });
 });

@@ -80,11 +80,15 @@ export function mapIssue(i, users, blockedBy) {
   return {
     id: i.id,
     identifier: i.identifier,
+    // Lien direct vers la tâche dans Linear (bouton « Ouvrir dans Linear »).
+    url: i.url ?? null,
     title: i.title,
     teamId: i.team.id,
     projectId: i.project?.id ?? null,
     parentId: i.parent?.id ?? null,
     estimate: i.estimate ?? null,
+    // Priorité Linear : 0 aucune, 1 urgente, 2 haute, 3 moyenne, 4 basse.
+    priority: i.priority ?? 0,
     realPoints: parseRealPoints(i.description),
     status: STATUS[i.state.type] ?? 'todo',
     stateId: i.state.id,

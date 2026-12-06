@@ -18,6 +18,7 @@ function linearAfter(inputs) {
     if ('description' in input) issue.description = input.description;
     if ('dueDate' in input) issue.dueDate = input.dueDate;
     if ('estimate' in input) issue.estimate = input.estimate;
+    if ('priority' in input) issue.priority = input.priority;
     if ('stateId' in input) issue.state = { id: input.stateId, type: raw.workflowStates.find((s) => s.id === input.stateId).type };
     if ('assigneeId' in input) issue.assignee = input.assigneeId ? { id: input.assigneeId } : null;
   }
@@ -31,6 +32,7 @@ describe('aperçu local des écritures', () => {
     [{ stateId: 'st-iot-completed' }],
     [{ assigneeId: 'u-louis' }],
     [{ estimate: 13 }],
+    [{ priority: 1 }],
     [{ realPoints: 5 }],
     [{ description: 'Texte libre' }],
   ])('modifier une tâche (%o) : l\'aperçu est ce que Linear relira', (body) => {

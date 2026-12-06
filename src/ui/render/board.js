@@ -1,5 +1,5 @@
 import { barSegments, xOf, todayX, monthSpans, weekTicks } from './layout.js';
-import { STATUS, esc, initials, shortDay, issueStatus } from './format.js';
+import { STATUS, esc, initials, shortDay, issueStatus, priorityIcon, priorityLabel } from './format.js';
 import { addDays, isWorkingDay } from '../../shared/calendar.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -354,6 +354,7 @@ function renderIssueRow(sink, issue, { color, status, axis, holidays, load, user
   const pillLabel = stateName ?? STATUS[status].label;
   const pillTitle = status === 'blocked' ? `${pillLabel}, bloquée par un conflit de dépendance` : pillLabel;
   left.innerHTML = `<span class="pill" style="background-color:${STATUS[status].color}" title="${esc(pillTitle)}">${esc(pillLabel)}</span>
+    <span class="prio p${issue.priority ?? 0}" title="Priorité : ${priorityLabel(issue.priority)}">${priorityIcon(issue.priority)}</span>
     <span class="id"${depth > 0 ? ` style="padding-left:${depth * 14}px"` : ''}>${esc(issue.identifier)}</span>
     <span class="nmw" title="${esc(issue.title)}">${esc(issue.title)}</span>
     <span class="flag" title="${warn ? 'Contributeurs à vérifier' : ''}">${warn ? '!' : ''}</span>

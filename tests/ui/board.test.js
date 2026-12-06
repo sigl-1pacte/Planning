@@ -156,6 +156,7 @@ describe('board', () => {
     expect(l.querySelector('.id').textContent).toBe('IOT-11');
     expect(l.querySelector('.tm').textContent).toBe('S 45% · L 45%');
     expect(l.querySelector('.pts').textContent).toBe('8');
+    expect(l.querySelector('.prio').title).toBe('Priorité : Haute');
     expect([...l.querySelectorAll('.dt')].map((e) => e.textContent)).toEqual(['16/09', '25/09']);
   });
 

@@ -1,6 +1,6 @@
 import { gql } from './client.js';
 
-const ISSUE_FIELDS = 'id identifier title description estimate dueDate updatedAt state { type } assignee { id } team { id } project { id }';
+const ISSUE_FIELDS = 'id identifier url title description estimate priority dueDate updatedAt state { type } assignee { id } team { id } project { id }';
 
 const ISSUE_UPDATE = `mutation IssueUpdate($id: String!, $input: IssueUpdateInput!) {
   issueUpdate(id: $id, input: $input) { success issue { ${ISSUE_FIELDS} } }

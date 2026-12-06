@@ -14,9 +14,11 @@ function applyInput(domain, issue, input) {
   const raw = {
     id: issue.id,
     identifier: issue.identifier,
+    url: issue.url,
     title: issue.title,
     description: issue.rawDescription,
     estimate: issue.estimate,
+    priority: issue.priority ?? 0,
     dueDate: issue.dueDate,
     updatedAt: issue.updatedAt,
     state: { id: issue.stateId, type: stateType(domain, issue.stateId) },
@@ -29,6 +31,7 @@ function applyInput(domain, issue, input) {
   if ('description' in input) raw.description = input.description;
   if ('dueDate' in input) raw.dueDate = input.dueDate;
   if ('estimate' in input) raw.estimate = input.estimate;
+  if ('priority' in input) raw.priority = input.priority;
   if ('stateId' in input) raw.state = { id: input.stateId, type: stateType(domain, input.stateId) };
   if ('assigneeId' in input) raw.assignee = input.assigneeId ? { id: input.assigneeId } : null;
   if ('teamId' in input) raw.team = { id: input.teamId };

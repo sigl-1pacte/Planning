@@ -241,12 +241,16 @@ svg.dep{position:absolute;left:0;top:0;overflow:visible;z-index:3;pointer-events
   font-size:9.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   box-shadow:inset 0 1px 0 rgb(var(--hi-rgb) / calc(.3 * var(--hi-k))),0 1px 2px rgb(var(--shade-rgb) / .18)}
 .id{width:52px;flex:0 0 52px;color:var(--ink3);font-size:10px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
-.nmw{width:170px;flex:0 0 170px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
+.nmw{width:152px;flex:0 0 152px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
 .tm{width:118px;flex:0 0 118px;font-size:9.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;
   text-overflow:ellipsis;font-variant-numeric:tabular-nums;cursor:pointer;padding:2px 4px;border-radius:6px}
 .tm:hover{background:var(--chip-hover)}
 .tm i{font-style:normal;font-weight:600;color:var(--ink)}
 .tm .ov{color:var(--block);font-weight:600}
+.prio{width:12px;flex:0 0 12px;display:flex;align-items:center;color:var(--ink2)}
+.prio.p0{color:var(--ink3);opacity:.6}
+.prio.p1{color:var(--block)}
+.prio.p2{color:var(--ink)}
 .pts{width:36px;flex:0 0 36px;text-align:right;font-variant-numeric:tabular-nums;font-size:11px}
 .pts.none{color:var(--doing);font-weight:600}
 .dt{width:40px;flex:0 0 40px;text-align:right;font-size:9.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
@@ -333,6 +337,8 @@ th:first-child,td:first-child{padding-left:0}
 .drw.on{transform:none}
 .drw header{padding:16px 16px 12px 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgb(var(--ink-rgb) / .08)}
 .drw header h3{font-size:17px;font-weight:700;margin:0;flex:1;letter-spacing:-.02em}
+.drw header .lin{display:inline-flex;align-items:center;gap:5px;text-decoration:none;font-size:12px;padding:6px 11px}
+.drw header .lin[hidden]{display:none}
 /* Bouton de fermeture (tiroir, popup) : petite lentille de verre ronde, une
    croix dessinée au centre. */
 .x{width:30px;height:30px;flex:0 0 30px;border:0;border-radius:50%;padding:0;cursor:pointer;
@@ -922,6 +928,39 @@ tbody tr.tot:hover{background:none}
 /* Bloc mesuré hors écran par print.js avant impression:mêmes tailles de
    titre qu'à l'impression (cf. plus bas), pour une mesure juste. */
 .print-probe h2{font-size:16px}
+
+/* Export PNG (exportPng.js) : mêmes choix que le papier ci-dessous, lus
+   par le script le temps de figer la feuille, jamais affichés à l'écran.
+   Seul écart : la frise est déroulée en entier sur une seule image. */
+html.png-export *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.png-export .sheet{max-width:none;margin:0;padding:24px 26px 26px;background:#fff;box-shadow:none;border-radius:0}
+html.png-export .sheet :is(.tip,.drw,.addb,.tw,.overlay,.banner,.undo-toast,.rsz,.jd,.lmode,.weekcard,.print-only,.print-pages){display:none!important}
+html.png-export .hd{border-bottom:1.5px solid var(--ink)}
+html.png-export .fact{background:#fff;box-shadow:inset 0 0 0 1px var(--line);border-radius:6px}
+html.png-export .board{border-radius:4px;box-shadow:none;border:1px solid var(--line)}
+html.png-export .pl{border-right-color:var(--line)}
+html.png-export :is(.pr,.tbl){overflow:visible!important}
+html.png-export *{scrollbar-width:none}
+html.png-export .ax{background:#F4F6F9}
+html.png-export .r.tb{background:#F1F4F8;border-top:1px solid var(--ink3)}
+html.png-export .r.band{background:#fff;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--line)}
+html.png-export .pl .r.band{color:var(--ink)}
+html.png-export :is(.bar,.cell,.pill,.ini,.today-tag,.sw,.jt){box-shadow:none!important}
+html.png-export :is(.pill,.cell,.ini){background-image:none!important}
+html.png-export .today-tag{background:var(--block)}
+html.png-export .jt{background:#fff}
+html.png-export :is(.bar,.bar.doing,.bar.block){background-image:none}
+html.png-export .bar.doing{background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.55) 0 3px,transparent 3px 6px)}
+html.png-export .bar.block{background-image:repeating-linear-gradient(45deg,rgba(174,44,52,.85) 0 4px,rgba(255,255,255,.55) 4px 8px)}
+html.png-export .cell{box-shadow:inset 0 0 0 1px rgba(15,27,51,.10)!important}
+html.png-export .blk{background:#fff;box-shadow:none;border:1px solid var(--line);border-radius:6px}
+html.png-export .fb>*:not(.fb-print){display:none!important}
+html.png-export .fb-print{display:block;margin:0;color:var(--ink2);font-size:12px}
+html.png-export :is(.kb .note,.kcol-more){display:none}
+html.png-export .kb-cols{overflow:visible;padding:0}
+html.png-export .kcol{background:#fff;box-shadow:none;border:1px solid var(--line);border-radius:6px}
+html.png-export .kc{box-shadow:none!important;border:1px solid var(--line2);border-radius:5px;transform:none}
+html.png-export .kc.block{border-left:3px solid var(--block)}
 
 /* Impression:papier blanc, filets fins, aucun verre (ni flou, ni reflet,
    ni ombre). Les couleurs de statut et de charge restent : elles portent

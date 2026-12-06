@@ -42,8 +42,8 @@ export function rawWorkspace() {
     ],
     issues: [
       issue({
-        id: 'i-11', identifier: 'IOT-11', title: 'Conception', team: { id: 't-iot' }, project: { id: 'p-poc1' },
-        description: 'Starting date: 16/09/2026\nContributors: @sacha @louis', dueDate: '2026-09-25', estimate: 8,
+        id: 'i-11', identifier: 'IOT-11', url: 'https://linear.app/1pacte/issue/IOT-11/conception', title: 'Conception', team: { id: 't-iot' }, project: { id: 'p-poc1' },
+        description: 'Starting date: 16/09/2026\nContributors: @sacha @louis', dueDate: '2026-09-25', estimate: 8, priority: 2,
         state: { id: 'st-iot-started', type: 'started' }, assignee: { id: 'u-sacha' },
         relations: conn([{ type: 'blocks', relatedIssue: { id: 'i-12' } }]),
       }),
